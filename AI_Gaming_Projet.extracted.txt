@@ -1,0 +1,557 @@
+
+
+===== PAGE 1 / 17 =====
+
+M1 AI Game Competition
+Artificial Intelligence for a Strategy Game
+Technical Report
+Implementation of an AI player using
+Alpha-Beta with PVS, Transposition Tables and Quiescence
+Search
+Authors
+KABBAN Joe
+ABOU ORM Daniel
+Master 1 - Artificial Intelligence
+Ai Game Programming
+Universite Cote d’Azur
+Campus SophiaTech - Luciole
+Academic Year 2025-2026
+January 2026
+
+===== PAGE 2 / 17 =====
+
+CONTENTS M1 AI Game Programming
+Contents
+1 Introduction 3
+1.1 Project Context . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.2 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.3 Report Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+2 Game Rules 3
+2.1 Board Presentation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+2.2 Hole Ownership . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2.3 Move Types . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2.4 Sowing Mechanism . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2.5 Capture Mechanism . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.6 End Game Conditions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3 Project Architecture 5
+3.1 File Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3.2 Component Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3.2.1 Arbitre.java . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3.2.2 player.py . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+3.2.3 game.py . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+4 Search Algorithm 6
+4.1 Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+4.2 Iterative Deepening . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+4.3 Alpha-Beta with Principal Variation Search . . . . . . . . . . . . . . . . . 7
+4.4 Quiescence Search . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+4.5 Complexity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+5 Evaluation Function 9
+5.1 Philosophy . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+5.2 Evaluation Components . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+5.2.1 1. Score Difference (w 1 = 25.0) . . . . . . . . . . . . . . . . . . . . 9
+5.2.2 2. Seed Control (w 2 = 0.5) . . . . . . . . . . . . . . . . . . . . . . . 9
+5.2.3 3. Capture Potential (w 3 = 4.0) . . . . . . . . . . . . . . . . . . . . 9
+5.2.4 4. Starving Pressure (w 4 = 15.0) . . . . . . . . . . . . . . . . . . . 9
+5.2.5 5. Starving Risk (w 5 =−20.0) . . . . . . . . . . . . . . . . . . . . . 9
+5.2.6 6. Blue Seed Value (w6 = 1.2) . . . . . . . . . . . . . . . . . . . . . 10
+5.2.7 7. Distribution Stability (w 7 =−2.0) . . . . . . . . . . . . . . . . . 10
+5.2.8 8. Tempo/Mobility (w 8 = 1.2) . . . . . . . . . . . . . . . . . . . . . 10
+5.3 Complete Formula . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+5.4 Terminal States . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+6 Optimizations 10
+6.1 Transposition Table with Zobrist Hashing . . . . . . . . . . . . . . . . . . 10
+6.1.1 Zobrist Hashing Principle . . . . . . . . . . . . . . . . . . . . . . . 10
+6.1.2 Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.1.3 Table Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+Page 1
+
+===== PAGE 3 / 17 =====
+
+CONTENTS M1 AI Game Programming
+6.2 Move Ordering . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.3 Time Management . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+6.4 Code Optimizations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+6.4.1 __slots__ . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+6.4.2 Bitwise Operations . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+7 Communication Protocol 12
+7.1 Client-Server Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+7.2 Message Format . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+7.2.1 Initial Message . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+7.2.2 Move Format . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+7.2.3 End Message . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+7.3 Usage . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+8 Performance Analysis 13
+8.1 Search Depth . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+8.2 Transposition Table Efficiency . . . . . . . . . . . . . . . . . . . . . . . . . 14
+8.3 PVS Impact . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+9 Conclusion 14
+9.1 Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+9.2 Strengths . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+9.3 Possible Improvements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+9.4 Learning Outcomes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+A Evaluation Weight Table 15
+B Glossary 15
+Page 2
+
+===== PAGE 4 / 17 =====
+
+2 GAME RULES M1 AI Game Programming
+1 Introduction
+1.1 Project Context
+This project is part of theAi Game Programmingcourse in the Master 1 Artificial
+Intelligence program. The objective is to develop an intelligent agent capable of playing
+competitively in a Mancala-style strategy game with specific rules.
+1.2 Objectives
+The main objectives of this project are:
+1.Faithful rule implementation- Reproduce exactly the game behavior as specified
+2.Efficient search algorithm- Develop an AI capable of exploring the game tree
+efficiently
+3.Strategicevaluationfunction-Createaheuristiccapturingtacticalandstrategic
+aspects
+4.Real-time constraints compliance- Guarantee a response within 3 seconds per
+move
+1.3 Report Structure
+This report presents:
+•The implemented game rules (Section 2)
+•The project architecture (Section 3)
+•The Alpha-Beta search algorithm with PVS (Section 4)
+•The heuristic evaluation function (Section 5)
+•The implemented optimizations (Section 6)
+•The communication protocol with the referee (Section 7)
+•Performance analysis (Section 8)
+2 Game Rules
+2.1 Board Presentation
+The game board consists of16 holesnumbered from 1 to 16. Each hole can contain
+three types of seeds:
+Page 3
+
+===== PAGE 5 / 17 =====
+
+2 GAME RULES M1 AI Game Programming
+Table 1: Seed Types
+Type Code Description
+Red R Red seeds
+Blue B Blue seeds
+Transparent T Transparent seeds
+Initial state: Each hole contains[2R,2B,2T], i.e., 6 seeds per hole and 96 seeds
+total.
+2.2 Hole Ownership
+Hole ownership is determined by parity:
+Player 1: Odd holes (1, 3, 5, 7, 9, 11, 13, 15)
+Player 2: Even holes (2, 4, 6, 8, 10, 12, 14, 16)
+2.3 Move Types
+The player can perform 4 different move types:
+Table 2: Available Move Types
+Code Seeds Played Sowing Mode Strategic
+R Red only All holes Defensive
+B Blue only Opponent holes only Offensive
+TR Transparent + Red All holes Defensive/Volume
+TB Transparent + Blue Opponent holes only Offensive/Volume
+2.4 Sowing Mechanism
+Sowing is performed clockwise (increasing indices) according to the following rules:
+1. Seeds are removed from the chosen hole
+2. ForTR/TBmoves, transparent seeds are sown first
+3. Each seed is placed one by one in subsequent holes
+4. The origin hole is always skipped
+5. ForB/TB: only opponent holes receive seeds
+Page 4
+
+===== PAGE 6 / 17 =====
+
+3 PROJECT ARCHITECTURE M1 AI Game Programming
+2.5 Capture Mechanism
+After sowing, capture occurs in a chain starting from the last sown hole:
+Algorithm 1Capture Algorithm
+1:hole←lastSownHole
+2:whiletruedo
+3:total←R[hole] +B[hole] +T[hole]
+4:if2≤total≤3then
+5:score[currentP layer]←score[currentP layer] +total
+6:Empty the hole
+7:hole←(hole−1) mod 16▷Previous hole
+8:else
+9:break▷Chain broken
+10:end if
+11:end while
+2.6 End Game Conditions
+The game ends in the following cases:
+1.Score victory: A player reaches49 seeds or more
+2.Low seed count: Less than10 seedsremain on the board
+3.Move limit:400 moveshave been played
+4.Starving: The opponent has no legal move⇒current player captures all remaining
+seeds
+3 Project Architecture
+3.1 File Structure
+1a w a l e _ g a m e /
+2| - - Arbitre . java # Official Java referee
+3| - - player . py # Main AI ( s u b m i s s i o n )
+4| - - game . py # Game engine ( rules )
+5| - - main . py # Human vs human CLI
+6| - - run . bat # Windows launch script
+7| - - RAPPORT . tex # This report
+Listing 1: Project Structure
+3.2 Component Description
+3.2.1 Arbitre.java
+The Java referee manages matches between two players:
+•Launches two Python processes (one per player)
+Page 5
+
+===== PAGE 7 / 17 =====
+
+4 SEARCH ALGORITHM M1 AI Game Programming
+•Manages the communication protocol
+•Applies the 3-second timeout
+•Detects end of game
+3.2.2 player.py
+The main file containing the competition AI:
+•788 lines of optimized Python code
+•Alpha-Beta implementation with PVS
+•Transposition table with Zobrist hashing
+•Quiescence search
+•Time management with iterative deepening
+3.2.3 game.py
+The game engine implementing the rules:
+•Board and score representation
+•Legal move generation
+•Move application (sowing + capture)
+•End of game detection
+4 Search Algorithm
+4.1 Overview
+Our AI uses a sophisticated combination of algorithms:
+Algorithm Stack
+1.Iterative Deepening- Exploration by increasing depths
+2.Alpha-Beta Pruning- Search tree pruning
+3.Principal Variation Search (PVS)- Window optimization
+4.Quiescence Search- Horizon effect avoidance
+5.Transposition Table- Position memoization
+Page 6
+
+===== PAGE 8 / 17 =====
+
+4 SEARCH ALGORITHM M1 AI Game Programming
+4.2 Iterative Deepening
+The algorithm explores the tree by increasing depths until time runs out:
+Algorithm 2Iterative Deepening
+1:bestM ove←f irstLegalM ove
+2:fordepth= 1to50do
+3:iftime()> deadline−0.05then
+4:break
+5:end if
+6:move←alphabetaP V S(state, depth)
+7:ifsearch not abortedthen
+8:bestM ove←move
+9:end if
+10:end for
+11:returnbestM ove
+Advantages:
+•Always guarantees a valid response even if time is short
+•Best move from previous iterations improves move ordering
+•Enables fine-grained time management
+4.3 Alpha-Beta with Principal Variation Search
+PVS is an Alpha-Beta optimization that assumes the first explored move (the PV move)
+is the best:
+Page 7
+
+===== PAGE 9 / 17 =====
+
+4 SEARCH ALGORITHM M1 AI Game Programming
+Algorithm 3Alpha-Beta PVS
+1:functionAlphaBetaPVS(state, depth, α, β, maximizing)
+2:ifdepth= 0then
+3:returnQuiescence(state, α, β)
+4:end if
+5:ifstateis terminalthen
+6:returnEvaluate(state)
+7:end if
+8:f irstM ove←true
+9:foreachmoveinordered_movesdo
+10:child←apply(state, move)
+11:iff irstM ovethen
+12:score← −AlphaBetaP V S(child, depth−1,−β,−α,¬maximizing)
+13:f irstM ove←f alse
+14:else▷Null window search
+15:score← −AlphaBetaP V S(child, depth−1,−α−1,−α,¬maximizing)
+16:ifα < score < βthen▷Full re-search if failed
+17:score← −AlphaBetaP V S(child, depth−1,−β,−α,¬maximizing)
+18:end if
+19:end if
+20:α←max(α, score)
+21:ifα≥βthen
+22:break▷Beta cutoff
+23:end if
+24:end for
+25:returnα
+26:end function
+4.4 Quiescence Search
+Quiescence search avoids the horizon effect by continuing search on capture moves:
+Q(s, α, β) =
+(
+eval(s)ifeval(s)≥β(stand pat)
+max(eval(s),max c∈captures −Q(s′′,−β,−α))otherwise
+The implementation limits quiescence depth to 2 levels and usesdelta pruningwith
+∆ = 60to avoid unnecessary searches.
+4.5 Complexity
+The theoretical complexity of Alpha-Beta is:
+•Worst case:O(b d)wherebis the branching factor anddthe depth
+•Best case(perfect ordering):O(b d/2)
+•Average case with PVS:O(b 3d/4)
+In our case,b≈16(average legal moves) andd≈6−10depending on available time.
+Page 8
+
+===== PAGE 10 / 17 =====
+
+5 EVALUATION FUNCTION M1 AI Game Programming
+5 Evaluation Function
+5.1 Philosophy
+The evaluation function is the strategic heart of the AI. It must capture:
+•Material advantages (score, seeds)
+•Positional advantages (mobility, control)
+•Tactical threats (capture potential, starving)
+5.2 Evaluation Components
+Our evaluation function combines 8 weighted factors:
+E(s) =
+8X
+i=1
+wi ·f i(s)(1)
+5.2.1 1. Score Difference (w 1 = 25.0)
+This is the most important factor since the goal is to reach 49 seeds:
+f1 =score me −score opponent
+5.2.2 2. Seed Control (w 2 = 0.5)
+Measures the advantage in terms of seeds on the board:
+f2 =seeds me −seeds opponent
+5.2.3 3. Capture Potential (w3 = 4.0)
+Evaluates capture opportunities in opponent holes:
+f3 = 3× |{holes opp :total∈[2,3]}|+ 1× |{holes opp :total= 1}|
+5.2.4 4. Starving Pressure (w 4 = 15.0)
+Bonus if opponent is close to starving:
+f4 =
+(
+(3−moves opp)×15ifmoves opp ≤2
+0otherwise
+5.2.5 5. Starving Risk (w 5 =−20.0)
+Penalty if we risk starving (higher priority):
+f5 =
+(
+(3−moves me)×20ifmoves me ≤2
+0otherwise
+Page 9
+
+===== PAGE 11 / 17 =====
+
+6 OPTIMIZATIONS M1 AI Game Programming
+5.2.6 6. Blue Seed Value (w6 = 1.2)
+Blues are offensive (only go to opponent holes):
+f6 = 0.8×blues me
+5.2.7 7. Distribution Stability (w 7 =−2.0)
+Penalizes unstable configurations:
+f7 = max(0, empty_holes−5)×2 + max(0, max_pile−12)×0.5
+5.2.8 8. Tempo/Mobility (w 8 = 1.2)
+Advantage of having more play options:
+f8 = (movesme −moves opp)×1.5
+5.3 Complete Formula
+Evaluation Function
+E(s) = 25.0×(score me −score opp)
++ 0.5×(seeds me −seeds opp)
++ 4.0×capture_potential
++starving_pressure−starving_risk
++ 1.2×blue_value
+−distribution_penalty
++ 0.96×(mobility me −mobility opp)
++ 0.3×occupied_holes
+5.4 Terminal States
+Terminal states receive extreme scores:
+E(s) =
+
+
+
++100000if victory
+−100000if defeat
+0if draw
+6 Optimizations
+6.1 Transposition Table with Zobrist Hashing
+6.1.1 Zobrist Hashing Principle
+Zobrist hashing allows computing a unique identifier for each position incrementally:
+Page 10
+
+===== PAGE 12 / 17 =====
+
+6 OPTIMIZATIONS M1 AI Game Programming
+H(s) =
+15M
+i=0
+2M
+t=0
+Z[i][t][count i,t]⊕Z score[0][s0]⊕Z score[1][s1]⊕Z player (2)
+Where LdenotestheXORoperationandZarepre-generated64-bitrandomnumbers.
+6.1.2 Implementation
+1random . seed (42) # R e p r o d u c i b i l i t y
+2Z O B R I S T _ B O A R D = [[[ random . g e t r a n d b i t s (64) for _ in range (64) ]
+3for _ in range (3) ]
+4for _ in range (16) ]
+5Z O B R I S T _ S C O R E = [[ random . g e t r a n d b i t s (64) for _ in range (98) ]
+6for _ in range (2) ]
+7Z O B R I S T _ P L A Y E R = random . g e t r a n d b i t s (64)
+Listing 2: Zobrist Hashing
+6.1.3 Table Structure
+Each entry stores:
+•depth: Search depth
+•score: Evaluated value
+•flag: Entry type (EXACT, LOWERBOUND, UPPERBOUND)
+•best_move: Best move found
+The table is limited to500,000 entrieswith depth-based replacement.
+6.2 Move Ordering
+Alpha-Beta efficiency strongly depends on exploration order:
+1.PV Move(Principal Variation) - Best move from previous iteration
+2.TT Move- Best move stored in transposition table
+3.Captures- Sorted by captured seeds count (descending)
+4.Starving Moves- Reducing opponent to 0 moves
+5.Other Moves- By opponent mobility reduction
+Page 11
+
+===== PAGE 13 / 17 =====
+
+7 COMMUNICATION PROTOCOL M1 AI Game Programming
+6.3 Time Management
+Time management is critical to respect the 3-second limit:
+1T I M E _ L I M I T = 2.8 # Safety margin
+2
+3def search ( state , t i m e _ l i m i t ) :
+4deadline = time . time () + t i m e _ l i m i t
+5
+6for depth in range (1 , 50) :
+7if time . time () > deadline - 0.05:
+8break
+9# ... search ...
+10if time . time () > deadline - 0.02:
+11s e a r c h _ a b o r t e d = True
+12break
+Listing 3: Time Management
+6.4 Code Optimizations
+6.4.1 __slots__
+Using__slots__to reduce memory footprint:
+1class G ame St at e :
+2__ sl ot s_ _ = ( ’ ’ board ’ ’ , ’ ’ scores ’ ’ , ’ ’ player ’ ’)
+Listing 4: Memory Optimization
+6.4.2 Bitwise Operations
+Replacing modulo with bitwise operations:
+1# Instead of : idx = ( idx + 1) % 16
+2idx = ( idx + 1) & 15 # Faster
+Listing 5: Bitwise Optimization
+7 Communication Protocol
+7.1 Client-Server Architecture
+Arbitre.java
+↓ ↓
+player.py (A) player.py (B)
+Figure 1: Communication Architecture
+Page 12
+
+===== PAGE 14 / 17 =====
+
+8 PERFORMANCE ANALYSIS M1 AI Game Programming
+7.2 Message Format
+7.2.1 Initial Message
+1START <- Player A receives ( first to play )
+7.2.2 Move Format
+1< hole > < color >
+2Examples : 1R , 15 TB , 7B , 3 TR
+Where:
+•hole: Number from 1 to 16
+•color: R, B, TR, or TB
+7.2.3 End Message
+1RESULT < last_move > < score1 > < score2 >
+2RESULT LIMIT < score1 > < score2 > <- If 400 moves reached
+7.3 Usage
+1# Compile the referee
+2javac Arbitre . java
+3
+4# Run a match
+5java Arbitre
+6
+7# Note : Both players execute player . py
+8# C o n f i g u r e d in Arbitre . java :
+9# Process processA = s t a r t P r o c e s s (" python -u player . py ") ;
+10# Process processB = s t a r t P r o c e s s (" python -u player . py ") ;
+Listing 6: Compilation and Execution
+Important: The-uflag disables Python buffering, essential for real-time communi-
+cation.
+8 Performance Analysis
+8.1 Search Depth
+Depending on position complexity:
+Table 3: Depth Reached by Game Phase
+Phase Average Depth Average Time
+Opening 8-10 2.0s
+Midgame 6-8 2.5s
+Endgame 10-15 1.5s
+Page 13
+
+===== PAGE 15 / 17 =====
+
+9 CONCLUSION M1 AI Game Programming
+8.2 Transposition Table Efficiency
+•Average hit rate: 15-25%
+•Node reduction: 30-40%
+•Maximum size: 500,000 entries
+8.3 PVS Impact
+Principal Variation Search significantly reduces explored nodes:
+Table 4: Alpha-Beta vs PVS Comparison
+Metric Alpha-Beta Alpha-Beta + PVS
+Nodes explored (depth 6) 1.2M 0.8M
+Average time 2.8s 2.1s
+Reachable depth 6 7-8
+9 Conclusion
+9.1 Summary
+This project enabled the development of a competitive AI agent for the M1 AI Variant
+game. The main accomplishments are:
+1.Complete implementationof game rules
+2.Sophisticated search algorithmcombining Alpha-Beta, PVS, and Quiescence
+3.Multi-factor evaluation functioncapturing strategic game aspects
+4.Effective optimizations(Zobrist TT, move ordering, time management)
+5.Constraint compliance(< 3s per move)
+9.2 Strengths
+•Deep search thanks to optimizations
+•Balanced evaluation between tactics and strategy
+•Robustness against timeouts
+•Clean and well-structured code
+Page 14
+
+===== PAGE 16 / 17 =====
+
+B GLOSSARY M1 AI Game Programming
+9.3 Possible Improvements
+1.Null-Move Pruning: More aggressive cutoffs
+2.Late Move Reductions (LMR): Deeper exploration
+3.Opening Book: Opening database
+4.Machine Learning: Weight learning through self-play
+5.Parallelization: Using multiple CPU cores
+9.4 Learning Outcomes
+This project was an opportunity to deepen:
+•Classic game theory algorithms
+•Optimization techniques for tree search
+•Design of heuristic evaluation functions
+•Real-time constrained programming
+A Evaluation Weight Table
+Table 5: Evaluation Function Weight Summary
+Factor Weight Justification
+Score difference 25.0 Main game objective
+Seed control 0.5 Secondary positional advantage
+Capture potential 4.0 Immediate tactical opportunities
+Starving pressure 15.0 Strong strategic threat
+Starving risk 20.0 Critical situation to avoid
+Blue value 1.2 Specific offensive potential
+Distribution 2.0 Positional stability
+Tempo/Mobility 1.2 Tactical flexibility
+Board presence 0.3 Control indicator
+B Glossary
+Alpha-BetaPruning algorithm for minimax search
+PVSPrincipal Variation Search - Alpha-Beta optimization
+QuiescenceSearch for “quiet” positions (without captures)
+Transposition TableCache of already evaluated positions
+Zobrist HashingHashing technique for game states
+Page 15
+
+===== PAGE 17 / 17 =====
+
+B GLOSSARY M1 AI Game Programming
+StarvingSituation where a player has no legal move
+Iterative DeepeningSearch by increasing depths
+Page 16
